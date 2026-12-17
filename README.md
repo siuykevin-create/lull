@@ -4,7 +4,7 @@ A small ambient sound app for Mac and Windows. Turn dials to mix rain, wind, wav
 
 ## Download
 
-Get the latest version from the [Releases page](../../releases):
+Visit the website: **https://siuykevin-create.github.io/lull/**, or get the latest version from the [Releases page](../../releases):
 
 - **Mac** (macOS 14 or later, Apple or Intel): `Lull-1.1.dmg`
 - **Windows** (10 or 11, 64-bit): `Lull-1.1-Windows.zip`

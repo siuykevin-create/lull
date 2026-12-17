@@ -4,3 +4,4 @@ Windows/build/
 Lull.app/
 *.dmg
 *.zip
+.claude/

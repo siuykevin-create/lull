@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lull: ambient sound and soft weather for your screen</title>
+<meta name="description" content="Lull is a small free app for Mac and Windows. Turn dials to mix rain, thunder, wind, waves and more, and let gentle weather drift across your screen.">
+<meta property="og:title" content="Lull">
+<meta property="og:description" content="Ambient sound dials and soft on-screen weather, for Mac and Windows.">
+<meta property="og:image" content="lull-rain.png">
+<link rel="icon" href="icon.png">
+<style>
+:root {
+  --sky: #dfdfdf;
+  --ink: #0a0a0a;
+  --light: #f2e250;
+  --grey-1: #c4c4c4;
+  --grey-2: #9a9a9a;
+  --grey-3: #6b6b6b;
+  --grey-4: #3a3a3a;
+  --text-dim: #a8a8a8;
+  --font: "Avenir Next", Avenir, "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--font); font-weight: 500; color: var(--ink); background: var(--ink); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+
+/* ---------- Hero: sky over ridges ---------- */
+.hero { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; background: linear-gradient(#ececec 0%, var(--sky) 35%, #bdbdbd 70%, #9d9d9d 100%); transition: background 1.2s ease; }
+.hero.storm { background: linear-gradient(#a9a9a9 0%, #8f8f8f 40%, #6e6e6e 75%, #575757 100%); }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#ridges { z-index: 0; }
+#weather { z-index: 3; }
+.hero-inner { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: 32px 28px 0; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; min-height: 100vh; min-height: 100svh; }
+nav { position: absolute; top: 0; left: 0; right: 0; z-index: 4; display: flex; justify-content: space-between; align-items: center; max-width: 1120px; margin: 0 auto; padding: 22px 28px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 19px; letter-spacing: 0.02em; text-decoration: none; }
+.brand img { width: 30px; height: 30px; }
+nav .links { display: flex; gap: 26px; font-size: 15px; }
+nav .links a { text-decoration: none; opacity: 0.72; }
+nav .links a:hover { opacity: 1; }
+
+h1 { font-size: clamp(54px, 9vw, 104px); line-height: 0.95; font-weight: 600; letter-spacing: -0.035em; margin: 0 0 22px; }
+.lede { font-size: clamp(19px, 2.1vw, 23px); line-height: 1.45; max-width: 30ch; margin: 0 0 34px; color: #2b2b2b; }
+.downloads { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 12px; font: inherit; font-weight: 600; font-size: 16px; text-decoration: none; cursor: pointer; border: 0; transition: transform 0.15s ease, background 0.2s ease; }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--ink); color: var(--light); }
+.btn.primary:hover { background: #222; }
+.btn.secondary { background: rgba(10,10,10,0.08); color: var(--ink); box-shadow: inset 0 0 0 1.5px rgba(10,10,10,0.55); }
+.btn.secondary:hover { background: rgba(10,10,10,0.14); }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.small { font-size: 14px; color: #4a4a4a; margin-top: 16px; }
+.small a { color: #2b2b2b; }
+
+.stage { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.window { position: relative; width: min(380px, 100%); aspect-ratio: 720 / 1044; border-radius: 16px; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,0.35), 0 4px 14px rgba(0,0,0,0.25); background: var(--ink); }
+.window img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.5s ease; }
+.window img:not(.on) { opacity: 0; }
+
+.picker { display: inline-flex; padding: 5px; gap: 2px; border-radius: 12px; background: rgba(240,240,240,0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 2px 10px rgba(0,0,0,0.12); }
+.picker button { font: inherit; font-size: 15px; padding: 8px 14px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); cursor: pointer; }
+.picker button:hover { background: rgba(10,10,10,0.07); }
+.picker button[aria-pressed="true"] { background: var(--ink); color: var(--light); }
+.picker-label { font-size: 13px; color: #e8e8e8; text-shadow: 0 1px 3px rgba(0,0,0,0.6); letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* ---------- Dark sections ---------- */
+section { position: relative; color: #ececec; padding: 120px 28px; }
+.wrap { max-width: 1120px; margin: 0 auto; }
+h2 { font-size: clamp(34px, 5vw, 54px); line-height: 1.05; font-weight: 600; letter-spacing: -0.025em; margin: 0 0 18px; }
+.section-lede { font-size: 19px; line-height: 1.55; color: var(--text-dim); max-width: 46ch; margin: 0; }
+.eyebrow { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--light); margin: 0 0 16px; }
+
+.sounds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 44px 20px; margin-top: 64px; max-width: 760px; }
+.dial { display: flex; flex-direction: column; align-items: center; gap: 14px; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; outline: none; }
+.dial:active { cursor: grabbing; }
+.dial .knob { --v: 0; position: relative; width: 86px; height: 86px; border-radius: 50%;
+  background: conic-gradient(from 225deg, var(--light) calc(var(--v) * 270deg), #2a2a2a 0 270deg, transparent 0); transition: --v 0.1s; }
+.dial .knob::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--ink); }
+.dial .knob::after { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #3a3a3a, #161616 70%); box-shadow: 0 3px 8px rgba(0,0,0,0.6); }
+.dial .tick { position: absolute; z-index: 1; left: 50%; top: 50%; width: 4px; height: 14px; margin: -26px 0 0 -2px; border-radius: 2px; background: #777; transform-origin: 2px 26px; transform: rotate(calc(-135deg + var(--v) * 270deg)); }
+.dial.on .tick { background: var(--light); }
+.dial span { font-size: 16px; color: #8a8a8a; transition: color 0.2s; }
+.dial.on span { color: #fff; font-weight: 600; }
+.dial:focus-visible .knob { box-shadow: 0 0 0 3px rgba(242,226,80,0.6); }
+.hint { margin-top: 40px; font-size: 15px; color: #777; }
+
+.split { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 64px; align-items: center; }
+.shot { border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.6); border: 1px solid #222; }
+.facts { list-style: none; padding: 0; margin: 30px 0 0; display: grid; gap: 14px; }
+.facts li { display: flex; gap: 12px; font-size: 17px; line-height: 1.5; color: #cfcfcf; }
+.facts li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 9px; border-radius: 50%; background: var(--light); }
+
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 56px; }
+.card { background: #141414; border: 1px solid #232323; border-radius: 16px; padding: 28px; }
+.card svg { width: 28px; height: 28px; color: var(--light); margin-bottom: 18px; }
+.card h3 { font-size: 20px; font-weight: 600; margin: 0 0 8px; color: #fff; }
+.card p { font-size: 16px; line-height: 1.55; color: var(--text-dim); margin: 0; }
+
+.install { background: linear-gradient(var(--ink), #151515); }
+.os { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 56px; }
+.os .card h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.os ol { margin: 14px 0 0; padding-left: 22px; color: #cfcfcf; font-size: 16px; line-height: 1.6; }
+.os ol li { margin-bottom: 8px; }
+.os .need { font-size: 14px; color: #8a8a8a; font-weight: 500; }
+.os .btn { margin-top: 18px; }
+.note { margin-top: 28px; font-size: 15px; line-height: 1.6; color: #8a8a8a; max-width: 70ch; }
+kbd, code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; background: #222; border-radius: 5px; padding: 2px 6px; color: #e6e6e6; }
+
+footer { background: #151515; color: #8a8a8a; padding: 40px 28px 56px; font-size: 15px; }
+footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+footer a { color: #cfcfcf; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .hero-inner { grid-template-columns: 1fr; padding-top: 110px; padding-bottom: 80px; gap: 44px; text-align: center; }
+  .lede { margin-left: auto; margin-right: auto; }
+  .downloads { justify-content: center; }
+  .split, .os { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: 1fr 1fr; }
+  section { padding: 90px 24px; }
+}
+@media (max-width: 600px) {
+  nav .links a:not(:last-child) { display: none; }
+  .sounds { grid-template-columns: repeat(2, 1fr); }
+  .grid { grid-template-columns: 1fr; }
+  .picker button { padding: 7px 9px; font-size: 14px; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <canvas id="ridges" aria-hidden="true"></canvas>
+  <nav>
+    <a class="brand" href="#top"><img src="icon.png" alt="">Lull</a>
+    <div class="links">
+      <a href="#sounds">Sounds</a>
+      <a href="#weather-section">Weather</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/siuykevin-create/lull">GitHub</a>
+    </div>
+  </nav>
+  <div class="hero-inner">
+    <div>
+      <h1>Lull</h1>
+      <p class="lede">Turn a few dials to mix rain, wind and fire, and let soft weather drift across your screen while you work.</p>
+      <div class="downloads">
+        <a class="btn primary" href="https://github.com/siuykevin-create/lull/releases/latest/download/Lull-1.1.dmg">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>
+          Download for Mac
+        </a>
+        <a class="btn secondary" href="https://github.com/siuykevin-create/lull/releases/latest/download/Lull-1.1-Windows.zip">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.1l7.4-1v7.1H3V5.1zm0 13.8l7.4 1v-7H3v6zm8.2 1.1L21 21.4V12.9h-9.8v7.1zm0-15.9v7.2H21V2.6l-9.8 1.5z"/></svg>
+          Download for Windows
+        </a>
+      </div>
+      <p class="small">Free · Version 1.1 · macOS 14 or later, Windows 10 or 11 · <a href="#install">First-time opening help</a></p>
+    </div>
+    <div class="stage">
+      <div class="window" aria-label="The Lull window">
+        <img src="lull-clear.png" alt="Lull with clear weather and all sounds off" data-w="clear">
+        <img src="lull-rain.png" alt="Lull with rain chosen and the Rain, Thunder, Wind and Fire dials turned up" data-w="rain" class="on">
+        <img src="lull-storm.png" alt="Lull with a storm and every dial turned up" data-w="storm">
+        <img src="lull-snow.png" alt="Lull with snow, and the Rain, Wind, Fire and Crickets dials turned up" data-w="snow">
+        <img src="lull-fog.png" alt="Lull with thick fog and the sound muted" data-w="fog">
+      </div>
+      <span class="sr" id="picker-label">Try the weather</span>
+      <div class="picker" role="group" aria-labelledby="picker-label">
+        <button type="button" data-w="clear" aria-pressed="false">Clear</button>
+        <button type="button" data-w="rain" aria-pressed="true">Rain</button>
+        <button type="button" data-w="storm" aria-pressed="false">Storm</button>
+        <button type="button" data-w="snow" aria-pressed="false">Snow</button>
+        <button type="button" data-w="fog" aria-pressed="false">Fog</button>
+      </div>
+    </div>
+  </div>
+  <canvas id="weather" aria-hidden="true"></canvas>
+</header>
+
+<main>
+<section id="sounds">
+  <div class="wrap">
+    <p class="eyebrow">Sounds</p>
+    <h2>Eight sounds, one dial each.</h2>
+    <p class="section-lede">Every sound is made live inside the app rather than played from a recording, so nothing loops or repeats. Turn up as many as you like and find the mix that helps you settle.</p>
+    <div class="sounds" id="dials"></div>
+    <p class="hint">Go ahead, drag one. (They're quiet here. The real ones are in the app.)</p>
+  </div>
+</section>
+
+<section id="weather-section">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">Weather</p>
+      <h2>Weather over everything.</h2>
+      <p class="section-lede">Rain, storm, snow or fog falls gently over whatever you're working on.</p>
+      <ul class="facts">
+        <li>Clicks and typing go straight through it, so it never gets in the way.</li>
+        <li>Light to Heavy sets how much falls. Faint to Bold sets how visible it is.</li>
+        <li>Drawn by the graphics chip at your screen's full refresh rate, so it stays smooth and light on your computer.</li>
+      </ul>
+    </div>
+    <div class="shot"><img src="weather-rain.jpg" alt="Rain falling over a letter, a code editor and the Lull window on a dark desktop" loading="lazy"></div>
+  </div>
+</section>
+
+<section id="features" style="padding-top: 40px;">
+  <div class="wrap">
+    <p class="eyebrow">Made for long listening</p>
+    <h2>Quiet when you need it to be.</h2>
+    <div class="grid">
+      <div class="card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="16" r="3"/></svg>
+        <h3>Saved mixes</h3>
+        <p>Start from a few ready-made mixes, or save your own dials and weather under a name.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
+        <h3>Sleep timer</h3>
+        <p>Stop everything after 15 minutes to 2 hours. The sound fades out over the last minute.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>
+        <h3>Its own volume</h3>
+        <p>Set how loud Lull is without touching your computer's volume. Press Space to mute.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18"/></svg>
+        <h3>Keeps playing</h3>
+        <p>Close the window and Lull keeps going from the menu bar or the taskbar tray.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <h3>Opens at login</h3>
+        <p>If you like, it can start quietly every time you log in, ready when you are.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
+        <h3>Keyboard and screen readers</h3>
+        <p>Every control works from the keyboard and has a name and value that screen readers can read out.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="install" class="install">
+  <div class="wrap">
+    <p class="eyebrow">Install</p>
+    <h2>Opening it the first time.</h2>
+    <p class="section-lede">Lull is free and new, so it isn't signed by Apple or Microsoft yet. Your computer will warn you once. Here's how to get past that.</p>
+    <div class="os">
+      <div class="card">
+        <h3>Mac <span class="need">macOS 14 or later · Apple or Intel</span></h3>
+        <ol>
+          <li>Open the downloaded <code>Lull-1.1.dmg</code> and drag Lull onto the Applications folder.</li>
+          <li>Open Lull from Applications. macOS will say it can't check the app. Click <strong>Done</strong>, not Move to Trash.</li>
+          <li>Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down to the message about Lull, and click <strong>Open Anyway</strong>.</li>
+        </ol>
+        <a class="btn primary" href="https://github.com/siuykevin-create/lull/releases/latest/download/Lull-1.1.dmg">Download for Mac</a>
+      </div>
+      <div class="card">
+        <h3>Windows <span class="need">Windows 10 or 11 · 64-bit</span></h3>
+        <ol>
+          <li>Right-click the downloaded <code>Lull-1.1-Windows.zip</code> and choose <strong>Extract All</strong>.</li>
+          <li>Open <code>Lull.exe</code> in the extracted folder.</li>
+          <li>If Windows says "Windows protected your PC", click <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+        </ol>
+        <a class="btn primary" href="https://github.com/siuykevin-create/lull/releases/latest/download/Lull-1.1-Windows.zip">Download for Windows</a>
+      </div>
+    </div>
+    <p class="note">You only need to do this once. Every download includes a "Read me first" file with these steps and a guide to the controls. Lull's code is open on <a href="https://github.com/siuykevin-create/lull">GitHub</a>, so you can see exactly what it does or build it yourself.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Lull 1.1</span>
+    <span><a href="https://github.com/siuykevin-create/lull">Source code</a> · <a href="https://github.com/siuykevin-create/lull/releases">All versions</a></span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hero = document.querySelector(".hero");
+
+  /* ---------- Ridges, like the app's backdrop ---------- */
+  const ridges = document.getElementById("ridges");
+  const rctx = ridges.getContext("2d");
+  function noise(seed) {
+    // Smooth 1-D value noise from a few sines: cheap and deterministic.
+    return x => Math.sin(x * 1.7 + seed) * 0.5 + Math.sin(x * 3.1 + seed * 2.3) * 0.28 + Math.sin(x * 7.3 + seed * 0.7) * 0.12 + Math.sin(x * 17 + seed * 4.1) * 0.05;
+  }
+  let storm = false;
+  function drawRidges() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = ridges.clientWidth, h = ridges.clientHeight;
+    ridges.width = w * dpr; ridges.height = h * dpr;
+    rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rctx.clearRect(0, 0, w, h);
+    const layers = 7;
+    for (let i = 0; i < layers; i++) {
+      const t = i / (layers - 1);
+      const base = h * (0.66 + t * 0.25);
+      const amp = h * (0.07 - t * 0.04);
+      const n = noise(i * 9.7 + 3);
+      const g = Math.round((storm ? 150 : 205) - t * (storm ? 120 : 160));
+      rctx.fillStyle = `rgb(${g},${g},${g})`;
+      rctx.beginPath();
+      rctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 4) rctx.lineTo(x, base - amp * n(x / w * 3.2));
+      rctx.lineTo(w, h);
+      rctx.closePath();
+      rctx.fill();
+    }
+    // Fade the last ridge into the ink of the next section.
+    const fade = rctx.createLinearGradient(0, h * 0.86, 0, h);
+    fade.addColorStop(0, "rgba(10,10,10,0)");
+    fade.addColorStop(1, "rgba(10,10,10,1)");
+    rctx.fillStyle = fade;
+    rctx.fillRect(0, h * 0.86, w, h * 0.14);
+  }
+
+  /* ---------- Weather particles ---------- */
+  const cv = document.getElementById("weather");
+  const ctx = cv.getContext("2d");
+  let W = 0, H = 0, kind = "rain", drops = [], fogBands = [], flash = 0, last = 0, running = false;
+  function size() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawRidges();
+  }
+  function spawn() {
+    const area = W * H / 1e6;
+    const count = { clear: 0, rain: 160, storm: 360, snow: 180, fog: 0 }[kind] * Math.max(area, 0.4);
+    drops = Array.from({ length: Math.round(count) }, () => newDrop(true));
+    fogBands = kind === "fog" ? Array.from({ length: 6 }, (_, i) => ({ y: H * (0.15 + i * 0.14), x: Math.random() * W, speed: 6 + Math.random() * 10, r: H * (0.18 + Math.random() * 0.12), a: 0.09 + Math.random() * 0.08 })) : [];
+  }
+  function newDrop(anywhere) {
+    const z = Math.random();
+    return { x: Math.random() * (W + 200) - 100, y: anywhere ? Math.random() * H : -20 - Math.random() * 60, z, wob: Math.random() * 6.28 };
+  }
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000 || 0.016, 0.05); last = now;
+    ctx.clearRect(0, 0, W, H);
+    if (kind === "rain" || kind === "storm") {
+      const wind = kind === "storm" ? 0.32 : 0.12;
+      ctx.lineCap = "round";
+      for (const d of drops) {
+        const speed = (kind === "storm" ? 1300 : 950) * (0.55 + d.z * 0.6);
+        d.y += speed * dt; d.x += speed * wind * dt;
+        if (d.y > H + 20) Object.assign(d, newDrop(false));
+        const len = 10 + d.z * 18;
+        ctx.strokeStyle = `rgba(${kind === "storm" ? "235,235,235" : "70,70,70"},${0.18 + d.z * 0.32})`;
+        ctx.lineWidth = 0.6 + d.z * 0.9;
+        ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - len * wind, d.y - len); ctx.stroke();
+      }
+      if (kind === "storm") {
+        if (flash <= 0 && Math.random() < dt * 0.12) flash = 1;
+        if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * 0.35})`; ctx.fillRect(0, 0, W, H); flash -= dt * 2.4; }
+      }
+    } else if (kind === "snow") {
+      for (const d of drops) {
+        const speed = 40 + d.z * 70;
+        d.wob += dt * (0.8 + d.z);
+        d.y += speed * dt; d.x += Math.sin(d.wob) * 18 * dt + 8 * dt;
+        if (d.y > H + 10) Object.assign(d, newDrop(false));
+        ctx.fillStyle = `rgba(255,255,255,${0.55 + d.z * 0.4})`;
+        ctx.beginPath(); ctx.arc(d.x, d.y, 1 + d.z * 2.4, 0, 6.283); ctx.fill();
+      }
+    } else if (kind === "fog") {
+      for (const b of fogBands) {
+        b.x += b.speed * dt; if (b.x - b.r * 3 > W) b.x = -b.r * 3;
+        for (const off of [-1, 0, 1]) {
+          const cx = b.x + off * W * 0.6;
+          const g = ctx.createRadialGradient(cx, b.y, 0, cx, b.y, b.r * 2.6);
+          g.addColorStop(0, `rgba(240,240,240,${b.a})`); g.addColorStop(1, "rgba(240,240,240,0)");
+          ctx.fillStyle = g; ctx.fillRect(cx - b.r * 2.6, b.y - b.r * 2.6, b.r * 5.2, b.r * 5.2);
+        }
+      }
+    }
+    if (running) requestAnimationFrame(frame);
+  }
+  function start() { if (!running && !still && kind !== "clear") { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+  function stop() { running = false; ctx.clearRect(0, 0, W, H); }
+
+  // Only animate while the hero is on screen.
+  let visible = true;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : (running = false); }).observe(hero);
+
+  function choose(next) {
+    kind = next;
+    storm = next === "storm";
+    hero.classList.toggle("storm", storm);
+    drawRidges();
+    document.querySelectorAll(".picker button").forEach(b => b.setAttribute("aria-pressed", b.dataset.w === next));
+    document.querySelectorAll(".window img").forEach(i => i.classList.toggle("on", i.dataset.w === next));
+    spawn();
+    if (next === "clear") stop(); else if (visible) start();
+    if (still && next !== "clear") frame(performance.now()); // one still picture
+  }
+  document.querySelectorAll(".picker button").forEach(b => b.addEventListener("click", () => choose(b.dataset.w)));
+  addEventListener("resize", () => { size(); spawn(); if (still && kind !== "clear") frame(performance.now()); });
+  size(); choose("rain");
+
+  /* ---------- Turnable dials ---------- */
+  const names = ["Rain", "Thunder", "Wind", "Waves", "Stream", "Fire", "Birds", "Crickets"];
+  const start_ = [0.62, 0.3, 0.45, 0, 0, 0.7, 0, 0];
+  const holder = document.getElementById("dials");
+  names.forEach((name, i) => {
+    const el = document.createElement("div");
+    el.className = "dial"; el.tabIndex = 0;
+    el.setAttribute("role", "slider"); el.setAttribute("aria-label", name);
+    el.setAttribute("aria-valuemin", 0); el.setAttribute("aria-valuemax", 100);
+    el.innerHTML = `<div class="knob"><div class="tick"></div></div><span>${name}</span>`;
+    const knob = el.querySelector(".knob");
+    const set = v => {
+      v = Math.max(0, Math.min(1, v)); el._v = v;
+      knob.style.setProperty("--v", v);
+      el.classList.toggle("on", v > 0.01);
+      el.setAttribute("aria-valuenow", Math.round(v * 100));
+    };
+    set(start_[i]);
+    let y0 = 0, v0 = 0, moved = false;
+    el.addEventListener("pointerdown", e => { y0 = e.clientY; v0 = el._v; moved = false; el.setPointerCapture(e.pointerId); });
+    el.addEventListener("pointermove", e => { if (!el.hasPointerCapture(e.pointerId)) return; const d = (y0 - e.clientY) / 160; if (Math.abs(d) > 0.01) moved = true; set(v0 + d); });
+    el.addEventListener("pointerup", () => { if (!moved) set(el._v > 0.01 ? 0 : 0.5); });
+    el.addEventListener("wheel", e => { e.preventDefault(); set(el._v - e.deltaY / 600); }, { passive: false });
+    el.addEventListener("keydown", e => {
+      const step = { ArrowUp: 0.05, ArrowRight: 0.05, ArrowDown: -0.05, ArrowLeft: -0.05 }[e.key];
+      if (step) { e.preventDefault(); set(el._v + step); }
+      else if (e.key === " " || e.key === "Enter") { e.preventDefault(); set(el._v > 0.01 ? 0 : 0.5); }
+    });
+    holder.appendChild(el);
+  });
+})();
+</script>
+</body>
+</html>
