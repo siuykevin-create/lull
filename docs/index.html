@@ -105,6 +105,11 @@ h2 { font-size: clamp(34px, 5vw, 54px); line-height: 1.05; font-weight: 600; let
 .os ol li { margin-bottom: 8px; }
 .os .need { font-size: 14px; color: #8a8a8a; font-weight: 500; }
 .os .btn { margin-top: 18px; }
+.way { font-size: 16px; line-height: 1.55; color: #cfcfcf; margin: 14px 0 0; }
+.cmd { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 10px 10px 14px; background: #050505; border: 1px solid #2a2a2a; border-radius: 10px; }
+.cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; background: none; padding: 0; font-size: 14px; color: var(--light); }
+.copy { flex: none; font: inherit; font-size: 14px; font-weight: 600; padding: 7px 12px; border: 0; border-radius: 7px; background: #2a2a2a; color: #fff; cursor: pointer; }
+.copy:hover { background: #383838; }
 .note { margin-top: 28px; font-size: 15px; line-height: 1.6; color: #8a8a8a; max-width: 70ch; }
 kbd, code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; background: #222; border-radius: 5px; padding: 2px 6px; color: #e6e6e6; }
 
@@ -157,7 +162,8 @@ footer a { color: #cfcfcf; }
           Download for Windows
         </a>
       </div>
-      <p class="small">Free · Version 1.1 · macOS 14 or later, Windows 10 or 11 · <a href="#install">First-time opening help</a></p>
+      <p class="small">On a Mac? <a href="#install">Install with one Terminal command</a> to skip the security warning.</p>
+      <p class="small" style="margin-top:6px">Free · Version 1.1 · macOS 14 or later, Windows 10 or 11</p>
     </div>
     <div class="stage">
       <div class="window" aria-label="The Lull window">
@@ -250,10 +256,13 @@ footer a { color: #cfcfcf; }
   <div class="wrap">
     <p class="eyebrow">Install</p>
     <h2>Opening it the first time.</h2>
-    <p class="section-lede">Lull is free and new, so it isn't signed by Apple or Microsoft yet. Your computer will warn you once. Here's how to get past that.</p>
+    <p class="section-lede">Lull is free and new, so it isn't signed by Apple or Microsoft yet. Your computer will warn you once. Here's how to get past that, or skip it on a Mac.</p>
     <div class="os">
       <div class="card">
         <h3>Mac <span class="need">macOS 14 or later · Apple or Intel</span></h3>
+        <p class="way"><strong>Easiest:</strong> open Terminal (in Applications → Utilities), paste this line and press Return. Lull downloads, installs and opens, with no security warning.</p>
+        <div class="cmd"><code id="mac-cmd">curl -fsSL https://siuykevin-create.github.io/lull/install.sh | sh</code><button type="button" class="copy" data-copy="mac-cmd">Copy</button></div>
+        <p class="way"><strong>Or download it yourself:</strong></p>
         <ol>
           <li>Open the downloaded <code>Lull-1.1.dmg</code> and drag Lull onto the Applications folder.</li>
           <li>Open Lull from Applications. macOS will say it can't check the app. Click <strong>Done</strong>, not Move to Trash.</li>
@@ -408,6 +417,14 @@ footer a { color: #cfcfcf; }
   document.querySelectorAll(".picker button").forEach(b => b.addEventListener("click", () => choose(b.dataset.w)));
   addEventListener("resize", () => { size(); spawn(); if (still && kind !== "clear") frame(performance.now()); });
   size(); choose("rain");
+
+  /* ---------- Copy buttons ---------- */
+  document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", async () => {
+    const text = document.getElementById(b.dataset.copy).textContent;
+    try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; }
+    catch { getSelection().selectAllChildren(document.getElementById(b.dataset.copy)); b.textContent = "Press ⌘C"; }
+    setTimeout(() => b.textContent = "Copy", 2000);
+  }));
 
   /* ---------- Turnable dials ---------- */
   const names = ["Rain", "Thunder", "Wind", "Waves", "Stream", "Fire", "Birds", "Crickets"];
