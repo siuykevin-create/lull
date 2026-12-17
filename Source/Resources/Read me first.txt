@@ -1,0 +1,42 @@
+LULL
+Ambient sounds and gentle weather for your Mac.
+
+Needs macOS 14 or later. Works on Apple and Intel Macs.
+
+
+INSTALL
+1. Drag Lull onto the Applications folder next to it.
+2. Open Lull from Applications. The first time, macOS will say it can't
+   check the app. That's expected: Lull hasn't been reviewed by Apple.
+   Click Done (not Move to Trash).
+3. Open System Settings > Privacy & Security, scroll down to the message
+   about Lull, and click Open Anyway. You may be asked for your password.
+
+You only need to do this once. Only do it if you got Lull from someone
+you trust.
+
+
+USE
+Sounds      Drag, turn or scroll a dial to set its level.
+            Click it to switch it on or off.
+Weather     Pick one at the top. Light to Heavy sets how much there is,
+            Faint to Bold sets how visible it is.
+Volume      The slider at the top right sets how loud Lull is, without
+            changing your Mac's volume. Click the speaker or press Space
+            to mute.
+Mixes       Click Mixes for a few ready-made ones, or to save the dials
+            and weather you have now under a name of your own.
+Sleep       Click the moon to stop everything after 15 minutes to 2 hours.
+            The sound fades out over the last minute.
+
+Closing the window keeps the sound playing. Lull stays in the menu bar
+at the top of your screen: click its icon to bring the window back,
+change mixes, or quit. Switch off "Keep Playing When Closed" in that
+menu if you'd rather closing the window quit Lull.
+
+"Open at Login" in the same menu starts Lull quietly in the menu bar
+when you log in.
+
+
+REMOVE
+Quit Lull from its menu bar icon, then drag it from Applications to the Trash.

@@ -1,0 +1,6 @@
+.DS_Store
+Source/.build/
+Windows/build/
+Lull.app/
+*.dmg
+*.zip

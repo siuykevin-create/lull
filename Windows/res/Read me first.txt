@@ -1,0 +1,54 @@
+LULL
+Ambient sounds and gentle weather for your PC.
+
+Needs Windows 10 or 11.
+
+
+INSTALL
+1. Right-click the downloaded zip file and choose Extract All. Put the
+   Lull folder wherever you like, for example in Documents.
+2. Open Lull.exe in that folder. The first time, Windows may say
+   "Windows protected your PC". That's expected: Lull is new and hasn't
+   been signed. Click More info, then Run anyway.
+
+You only need to do this once. Only do it if you got Lull from someone
+you trust.
+
+To find Lull again later, right-click Lull.exe and choose Pin to Start.
+
+
+USE
+Sounds      Drag, turn or scroll a dial to set its level.
+            Click it to switch it on or off.
+Weather     Pick one at the top. Light to Heavy sets how much there is,
+            Faint to Bold sets how visible it is. Your mouse and keyboard
+            work through it as normal.
+Volume      The slider at the top left sets how loud Lull is, without
+            changing your PC's volume. Click the speaker or press Space
+            to mute.
+Mixes       Click Mixes for a few ready-made ones, or to save the dials
+            and weather you have now under a name of your own.
+Sleep       Click the moon to stop everything after 15 minutes to 2 hours.
+            The sound fades out over the last minute.
+Keyboard    Tab moves between controls, arrow keys change them.
+            Ctrl+1 to Ctrl+5 choose the weather.
+
+Closing the window keeps the sound playing. Lull stays as a small icon
+by the clock in the corner of the taskbar (it may be under the ^ arrow).
+Click the icon to bring the window back. Right-click it to change mixes,
+set the timer, or quit. If you'd rather closing the window quit Lull,
+right-click the top of the window and switch off Keep playing when
+closed.
+
+To have Lull start quietly whenever you sign in to Windows, right-click
+the top of the window or the icon and choose Start with Windows.
+
+If the weather looks wrong or doesn't show, right-click the top of the
+window and choose Simple weather drawing.
+
+
+REMOVE
+If you switched on Start with Windows, switch it off first. Then quit
+Lull from its icon and delete its folder. Lull also keeps your settings
+in the Windows registry under HKEY_CURRENT_USER\Software\Lull; that's
+harmless to leave.
